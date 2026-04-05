@@ -21,6 +21,7 @@ def load_config():
         "notion_token": os.getenv("NOTION_TOKEN"),
         "notion_db_id": os.getenv("NOTION_DB_ID"),
         "discord_webhook_url": os.getenv("DISCORD_WEBHOOK_URL"),
+        "notion_journal_db_id": os.getenv("NOTION_JOURNAL_DB_ID"),
     }
 
     # Validate that essential variables are set

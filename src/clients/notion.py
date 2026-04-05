@@ -91,6 +91,63 @@ class NotionClient:
         log.info(f"Queried and retrieved {len(all_results)} total records from Notion.")
         return all_results
 
+    def query_database(self, database_id: str, filter_conditions: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
+        """
+        Queries a Notion database by its ID with optional filter conditions.
+        Handles pagination automatically.
+
+        Args:
+            database_id: The ID of the Notion database to query.
+            filter_conditions: Optional Notion filter object.
+
+        Returns:
+            A list of all matching records (pages).
+        """
+        all_results = []
+        has_more = True
+        start_cursor = None
+
+        while has_more:
+            try:
+                kwargs = {
+                    "database_id": database_id,
+                    "start_cursor": start_cursor,
+                    "page_size": 100,
+                }
+                if filter_conditions:
+                    kwargs["filter"] = filter_conditions
+
+                response = self.client.databases.query(**kwargs)
+
+                all_results.extend(response["results"])
+                has_more = response["has_more"]
+                start_cursor = response.get("next_cursor")
+
+                time.sleep(NOTION_REQUEST_DELAY)
+
+            except APIResponseError as e:
+                raise NotionApiException(f"Failed to query Notion database {database_id}: {e}")
+
+        log.info(f"Queried and retrieved {len(all_results)} records from database {database_id}.")
+        return all_results
+
+    def get_page(self, page_id: str) -> Dict[str, Any]:
+        """
+        Retrieves a single Notion page by its ID.
+
+        Args:
+            page_id: The ID of the page to retrieve.
+
+        Returns:
+            The page object.
+        """
+        try:
+            page = self.client.pages.retrieve(page_id=page_id)
+            time.sleep(NOTION_REQUEST_DELAY)
+            return page
+        except APIResponseError as e:
+            raise NotionApiException(f"Failed to retrieve page {page_id}: {e}")
+
     def create_records(self, records: List[Dict[str, Any]]):
         """
         Creates new pages in the Notion database for each record.
