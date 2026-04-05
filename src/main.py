@@ -34,6 +34,11 @@ def run_sync():
     log.info("-----------------------------------------")
     log.info("--- Bybit to Notion Sync Service ---")
     log.info("-----------------------------------------")
+    required = ["bybit_api_key", "bybit_api_secret", "notion_db_id"]
+    missing = [k for k in required if not settings.get(k)]
+    if missing:
+        log.critical(f"Missing required config for sync: {', '.join(missing)}")
+        sys.exit(1)
     try:
         log.info("Initializing Bybit and Notion clients for sync...")
         bybit_adapter = BybitAdapter(

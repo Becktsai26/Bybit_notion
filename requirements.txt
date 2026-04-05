@@ -3,3 +3,5 @@ notion-client
 python-dotenv
 pandas
 openpyxl
+pybit
+discord.py>=2.3.0
